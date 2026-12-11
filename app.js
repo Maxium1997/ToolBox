@@ -259,3 +259,58 @@ if(entries.length < 2){
 renderEntryList();
 renderHistory();
 drawWheel();
+
+/* ---------- MODULE 03: LIVE PREVIEW ---------- */
+const liveDrop = document.getElementById('liveDrop');
+const liveFile = document.getElementById('liveFile');
+const liveFrame = document.getElementById('liveFrame');
+const liveStage = document.getElementById('liveStage');
+const liveBar = document.getElementById('liveBar');
+let liveHTML = '';
+
+function showLive(name, html){
+  liveHTML = html;
+  liveFrame.srcdoc = html;
+  document.getElementById('liveName').textContent = name;
+  liveBar.classList.remove('hidden');
+  liveStage.classList.remove('hidden');
+}
+
+function readLive(file){
+  if(!file) return;
+  if(!/\.html?$/i.test(file.name) && file.type !== 'text/html'){
+    alert('請選擇 .html 檔');
+    return;
+  }
+  file.text().then(html => showLive(file.name, html));
+}
+
+liveFile.addEventListener('change', e=>{ readLive(e.target.files[0]); e.target.value = ''; });
+['dragenter','dragover'].forEach(t=>liveDrop.addEventListener(t, e=>{ e.preventDefault(); liveDrop.classList.add('over'); }));
+['dragleave','drop'].forEach(t=>liveDrop.addEventListener(t, e=>{ e.preventDefault(); liveDrop.classList.remove('over'); }));
+liveDrop.addEventListener('drop', e=>readLive(e.dataTransfer.files[0]));
+
+document.querySelectorAll('#liveSizes .size-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#liveSizes .size-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    liveFrame.style.width = btn.dataset.w;
+  });
+});
+
+document.getElementById('liveReload').addEventListener('click', ()=>{
+  liveFrame.srcdoc = '';
+  requestAnimationFrame(()=>{ liveFrame.srcdoc = liveHTML; });
+});
+
+document.getElementById('liveFull').addEventListener('click', ()=>{
+  if(liveStage.requestFullscreen) liveStage.requestFullscreen();
+  else if(liveStage.webkitRequestFullscreen) liveStage.webkitRequestFullscreen();
+});
+
+document.getElementById('liveClear').addEventListener('click', ()=>{
+  liveHTML = '';
+  liveFrame.srcdoc = '';
+  liveBar.classList.add('hidden');
+  liveStage.classList.add('hidden');
+});

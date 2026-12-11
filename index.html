@@ -31,7 +31,7 @@
   <nav>
     <button class="tool-tab active" data-tool="qr">01 · QR CODE 產生器</button>
     <button class="tool-tab" data-tool="wheel">02 · 抽獎轉盤</button>
-    <button disabled>03 · 敬請期待</button>
+    <button class="tool-tab" data-tool="live">03 · 即時展示</button>
     <button disabled>04 · 敬請期待</button>
   </nav>
 
@@ -97,6 +97,36 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- TOOL 03: LIVE PREVIEW -->
+  <section class="panel" id="tool-live">
+    <span class="tag">MODULE 03</span>
+    <h2>即時展示</h2>
+
+    <label class="drop-zone" id="liveDrop">
+      <input type="file" id="liveFile" accept=".html,.htm,text/html" hidden>
+      <span class="drop-title">拖曳 .html 檔到這裡，或點擊選擇檔案</span>
+    </label>
+
+    <div class="live-bar hidden" id="liveBar">
+      <span class="live-name" id="liveName"></span>
+      <div class="live-sizes" id="liveSizes">
+        <button class="size-btn active" data-w="100%">自適應</button>
+        <button class="size-btn" data-w="1280px">桌機</button>
+        <button class="size-btn" data-w="768px">平板</button>
+        <button class="size-btn" data-w="390px">手機</button>
+      </div>
+      <div class="live-actions">
+        <button class="btn ghost" id="liveReload">重新載入</button>
+        <button class="btn ghost" id="liveFull">全螢幕</button>
+        <button class="btn ghost" id="liveClear">清除</button>
+      </div>
+    </div>
+
+    <div class="live-stage hidden" id="liveStage">
+      <iframe id="liveFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" referrerpolicy="no-referrer"></iframe>
     </div>
   </section>
 
