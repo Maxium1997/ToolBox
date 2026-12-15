@@ -13,6 +13,7 @@ const CATEGORIES = [
   { id:'text',   name:'文字與編碼',   en:'Text & Encoding' },
   { id:'gov',    name:'公務與台灣在地', en:'Local & Office' },
   { id:'convert',name:'時間與換算',   en:'Time & Convert' },
+  { id:'image',  name:'圖片與文件',   en:'Image & Docs' },
   { id:'gen',    name:'產生器',       en:'Generators' },
   { id:'fun',    name:'活動與展示',   en:'Events & Preview' },
 ];
@@ -33,6 +34,7 @@ const CATALOG = [
   { id:'date-calc', en:'Date Calculator', cat:'convert', name:'日期計算', desc:'兩個日期相差幾天、某天加減天數', kw:'日期 計算 相差 天數 加減 期限 日數 date' },
   { id:'unit', en:'Unit Converter', cat:'convert', name:'單位換算', desc:'坪、平方公尺、長度、重量、溫度、容量', kw:'單位 換算 坪 平方公尺 公頃 甲 長度 重量 台斤 溫度 容量 unit' },
   { id:'color', en:'Color Converter', cat:'convert', name:'顏色碼轉換', desc:'HEX、RGB、HSL 互轉', kw:'顏色 色碼 hex rgb hsl color 色彩' },
+  { id:'img-editable', en:'Image to Editable Slide', cat:'image', name:'圖片轉可編輯簡報', desc:'辨識圖片中的文字，變成可編輯文字框並匯出 PowerPoint', kw:'圖片 照片 截圖 ocr 文字辨識 可編輯 簡報 powerpoint pptx 投影片 轉換', noStandalone:true },
   { id:'qr', en:'QR Code Generator',         cat:'gen',  name:'QR Code 產生器', desc:'網址或文字轉 QR Code，可下載 PNG', kw:'qr qrcode 條碼 二維碼 網址' },
   { id:'uuid', en:'UUID Generator', cat:'gen', name:'UUID 產生器', desc:'一次產生多筆 UUID', kw:'uuid guid 產生 隨機 識別碼' },
   { id:'password', en:'Password Generator', cat:'gen', name:'隨機密碼產生器', desc:'自訂長度與字元種類', kw:'密碼 password 產生 隨機 強度' },
@@ -152,12 +154,12 @@ async function openTool(id){
           <div class="title-row">
             <h2>${TB.esc(meta.en)}</h2>
             <span class="tool-actions">
-              <button class="icon-btn act-dl" title="下載 HTML 檔" aria-label="下載 HTML 檔">${ICONS.download}</button>
+              ${meta.noStandalone ? '' : `<button class="icon-btn act-dl" title="下載 HTML 檔" aria-label="下載 HTML 檔">${ICONS.download}</button>`}
               <span class="share-wrap">
                 <button class="icon-btn act-share" title="分享" aria-label="分享" aria-expanded="false">${ICONS.share}</button>
                 <span class="share-menu hidden" role="menu">
                   <button role="menuitem" class="act-share-url">分享工具網址</button>
-                  <button role="menuitem" class="act-share-file">分享 HTML 檔</button>
+                  ${meta.noStandalone ? '' : '<button role="menuitem" class="act-share-file">分享 HTML 檔</button>'}
                 </span>
               </span>
               <span class="act-msg"></span>
@@ -197,7 +199,7 @@ function bindActions(panel, meta, cat){
   };
   const closeMenu = ()=>{ menu.classList.add('hidden'); shareBtn.setAttribute('aria-expanded','false'); };
 
-  $('.act-dl').onclick = async ()=>{
+  if($('.act-dl')) $('.act-dl').onclick = async ()=>{
     say('準備檔案中…');
     try{ const f = await getFile(); TB.standalone.download(f); say('已下載', 2000); }
     catch(e){ say('下載失敗，請再試一次', 3000); }
@@ -207,7 +209,7 @@ function bindActions(panel, meta, cat){
     const open = menu.classList.toggle('hidden') === false;
     shareBtn.setAttribute('aria-expanded', String(open));
     // 先在背景準備檔案：瀏覽器要求分享檔案必須緊接在點擊後發生
-    if(open) getFile().catch(()=>{});
+    if(open && !meta.noStandalone) getFile().catch(()=>{});
   };
   document.addEventListener('click', e=>{ if(!panel.querySelector('.share-wrap').contains(e.target)) closeMenu(); });
 
@@ -220,7 +222,7 @@ function bindActions(panel, meta, cat){
     }
     await TB.copy(url); say('網址已複製', 2000);
   };
-  $('.act-share-file').onclick = async ()=>{
+  if($('.act-share-file')) $('.act-share-file').onclick = async ()=>{
     closeMenu();
     say('準備檔案中…');
     let file;
