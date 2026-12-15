@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOOLBOX // functional-app.dotwebsite.cc</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<title>TOOLBOX // toolbox.dotwebsite.cc</title>
+<meta name="claude:search" content="Toolbox of small browser utilities grouped into category cards: URL and Base64 encoding, JSON formatter, word counter, ROC and Gregorian year converter, Chinese uppercase amount writer, business tax calculator, Taiwan company ID checker, QR code maker, prize wheel and HTML previewer. Light glassy design with a search box. Like an online dev-tools or converter collection.">
+<meta name="description" content="常用小工具：URL 編解碼、Base64、JSON 格式化、字數統計、民國西元換算、金額轉國字、營業稅計算、統編驗證、QR Code、抽獎轉盤。全部在瀏覽器內執行，不上傳資料。">
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,121 +20,35 @@
   <header>
     <div class="title">
       <small>UTILITY MODULE INDEX</small>
-      工具箱 / TOOLBOX
+      <a href="#" class="home-link">工具箱 / TOOLBOX</a>
     </div>
     <div class="meta">
-      HOST: functional-app.dotwebsite.cc<br>
-      STATUS: <span style="color:var(--ok)">● OPERATIONAL</span>
+      HOST: toolbox.dotwebsite.cc<br>
+      STATUS: <span style="color:var(--ok)">● OPERATIONAL</span><br>
+      MODE: <span style="color:var(--ok)">LOCAL ONLY</span>
     </div>
   </header>
 
-  <nav>
-    <button class="tool-tab active" data-tool="qr">01 · QR CODE 產生器</button>
-    <button class="tool-tab" data-tool="wheel">02 · 抽獎轉盤</button>
-    <button class="tool-tab" data-tool="live">03 · 即時展示</button>
-    <button disabled>04 · 敬請期待</button>
-  </nav>
-
-  <!-- TOOL 01: QR CODE -->
-  <section class="panel active" id="tool-qr">
-    <span class="tag">MODULE 01</span>
-    <h2>URL → QR CODE 產生器</h2>
-    <div class="row">
-      <div>
-        <label>輸入網址或文字</label>
-        <input type="text" id="qrInput" placeholder="https://example.com" value="https://dotwebsite.cc">
-      </div>
-      <div style="flex:0 0 auto;">
-        <button class="btn" id="qrGenBtn">產生 QR CODE</button>
-      </div>
+  <!-- 首頁：依類別分組的卡片牆 -->
+  <main id="homeView">
+    <div class="search-box">
+      <input type="text" id="toolSearch" placeholder="搜尋工具，例如：網址、國字、統編、json" autocomplete="off">
     </div>
+    <div id="catalog"></div>
+    <div id="noResult" class="no-result hidden">找不到符合的工具</div>
+  </main>
 
-    <div id="qrOutput" class="hidden">
-      <div id="qrCanvasBox"></div>
-      <div class="qr-meta">
-        <div><b>內容：</b><span id="qrContentLabel"></span></div>
-        <div style="margin-top:10px;">
-          <button class="btn ghost" id="qrDownloadBtn">下載 PNG</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TOOL 02: WHEEL -->
-  <section class="panel" id="tool-wheel">
-    <span class="tag">MODULE 02</span>
-    <h2>抽獎轉盤</h2>
-
-    <div class="restore-banner" id="restoreBanner" style="display:none;">
-      <span>● 已自動還原上次未關閉的轉盤內容與中獎紀錄（本機暫存）</span>
-      <button class="btn ghost" id="dismissRestoreBtn" style="padding:6px 12px;">知道了</button>
-    </div>
-
-    <div class="wheel-layout">
-      <div class="wheel-stage">
-        <div class="wheel-pointer"></div>
-        <canvas id="wheelCanvas" width="320" height="320"></canvas>
-      </div>
-
-      <div class="wheel-controls">
-        <label>獎項清單（可新增 / 刪除 / 編輯）</label>
-        <div class="entry-list" id="entryList"></div>
-        <div class="row" style="margin-top:10px;">
-          <button class="btn ghost" id="addEntryBtn">+ 新增獎項</button>
-          <button class="btn" id="spinBtn">開始抽獎</button>
-        </div>
-
-        <div class="winner-box" id="winnerBox">
-          <span class="tag">RESULT</span>
-          <div>中獎項目：<span class="name" id="winnerName"></span></div>
-        </div>
-
-        <div class="history-box">
-          <span class="tag">中獎紀錄</span>
-          <div class="history-list" id="historyList"></div>
-          <div class="row" style="margin-top:12px;">
-            <button class="btn ghost" id="resetWheelBtn">清除紀錄並重設轉盤</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TOOL 03: LIVE PREVIEW -->
-  <section class="panel" id="tool-live">
-    <span class="tag">MODULE 03</span>
-    <h2>即時展示</h2>
-
-    <label class="drop-zone" id="liveDrop">
-      <input type="file" id="liveFile" accept=".html,.htm,text/html" hidden>
-      <span class="drop-title">拖曳 .html 檔到這裡，或點擊選擇檔案</span>
-    </label>
-
-    <div class="live-bar hidden" id="liveBar">
-      <span class="live-name" id="liveName"></span>
-      <div class="live-sizes" id="liveSizes">
-        <button class="size-btn active" data-w="100%">自適應</button>
-        <button class="size-btn" data-w="1280px">桌機</button>
-        <button class="size-btn" data-w="768px">平板</button>
-        <button class="size-btn" data-w="390px">手機</button>
-      </div>
-      <div class="live-actions">
-        <button class="btn ghost" id="liveReload">重新載入</button>
-        <button class="btn ghost" id="liveFull">全螢幕</button>
-        <button class="btn ghost" id="liveClear">清除</button>
-      </div>
-    </div>
-
-    <div class="live-stage hidden" id="liveStage">
-      <iframe id="liveFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" referrerpolicy="no-referrer"></iframe>
-    </div>
+  <!-- 工具頁 -->
+  <section id="toolView" class="hidden">
+    <a href="#" class="back-link">← 返回工具箱</a>
+    <div id="toolPanels"></div>
   </section>
 
   <footer>
-    BUILT FOR dotwebsite.cc — MORE MODULES COMING SOON
+    BUILT FOR dotwebsite.cc — ALL TOOLS RUN IN YOUR BROWSER
   </footer>
 </div>
 
-<script src="app.js"></script>
+<script src="js/core.js"></script>
 </body>
 </html>
