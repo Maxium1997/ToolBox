@@ -10,11 +10,11 @@
    ========================================================= */
 
 const CATEGORIES = [
-  { id:'text',   name:'文字與編碼',   en:'TEXT & ENCODING' },
-  { id:'gov',    name:'公務與台灣在地', en:'LOCAL & OFFICE' },
-  { id:'convert',name:'時間與換算',   en:'TIME & CONVERT' },
-  { id:'gen',    name:'產生器',       en:'GENERATORS' },
-  { id:'fun',    name:'活動與展示',   en:'EVENTS & PREVIEW' },
+  { id:'text',   name:'文字與編碼',   en:'Text & Encoding' },
+  { id:'gov',    name:'公務與台灣在地', en:'Local & Office' },
+  { id:'convert',name:'時間與換算',   en:'Time & Convert' },
+  { id:'gen',    name:'產生器',       en:'Generators' },
+  { id:'fun',    name:'活動與展示',   en:'Events & Preview' },
 ];
 
 const CATALOG = [
@@ -84,7 +84,7 @@ function renderCatalog(){
     if(!items.length) return '';
     return `
       <div class="cat-group" data-cat="${cat.id}">
-        <div class="cat-head"><span class="tag">${cat.en}</span><h3>${cat.name}</h3></div>
+        <div class="cat-head"><span class="tag">${cat.name}</span><h3>${cat.en}</h3></div>
         <div class="card-grid">
           ${items.map(t=>`
             <a class="tool-card" href="#${t.id}" data-id="${t.id}">
@@ -148,12 +148,26 @@ async function openTool(id){
       <div class="panel-head">
         <div>
           <span class="tag">${cat.name}</span>
-          <h2>${TB.esc(meta.en)}</h2>
+          <div class="title-row">
+            <h2>${TB.esc(meta.en)}</h2>
+            <span class="tool-actions">
+              <button class="icon-btn act-dl" title="下載 HTML 檔" aria-label="下載 HTML 檔">${ICONS.download}</button>
+              <span class="share-wrap">
+                <button class="icon-btn act-share" title="分享" aria-label="分享" aria-expanded="false">${ICONS.share}</button>
+                <span class="share-menu hidden" role="menu">
+                  <button role="menuitem" class="act-share-url">分享工具網址</button>
+                  <button role="menuitem" class="act-share-file">分享 HTML 檔</button>
+                </span>
+              </span>
+              <span class="act-msg"></span>
+            </span>
+          </div>
         </div>
         ${meta.mode==='server' ? '<span class="badge server">需連線：檔案會傳到伺服器處理</span>' : ''}
       </div>
       <div class="panel-body"><div class="loading">載入中…</div></div>`;
     panels.appendChild(panel);
+    bindActions(panel, meta, cat);
     try{
       await loadTool(id);
       const body = panel.querySelector('.panel-body');
@@ -164,6 +178,62 @@ async function openTool(id){
     }
   }
   panel.classList.add('active');
+}
+
+/* ---------- 下載與分享 ---------- */
+const ICONS = {
+  download:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+  share:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
+};
+
+function bindActions(panel, meta, cat){
+  const $ = s=>panel.querySelector(s);
+  const menu = $('.share-menu'), shareBtn = $('.act-share');
+  const say = (t, ms)=>{ $('.act-msg').textContent = t; if(ms) setTimeout(()=>{ if($('.act-msg').textContent === t) $('.act-msg').textContent = ''; }, ms); };
+  const getFile = async ()=>{
+    await TB.loadScript('js/lib/standalone.js');
+    return TB.standalone.file(meta, cat.name);
+  };
+  const closeMenu = ()=>{ menu.classList.add('hidden'); shareBtn.setAttribute('aria-expanded','false'); };
+
+  $('.act-dl').onclick = async ()=>{
+    say('準備檔案中…');
+    try{ const f = await getFile(); TB.standalone.download(f); say('已下載', 2000); }
+    catch(e){ say('下載失敗，請再試一次', 3000); }
+  };
+  shareBtn.onclick = e=>{
+    e.stopPropagation();
+    const open = menu.classList.toggle('hidden') === false;
+    shareBtn.setAttribute('aria-expanded', String(open));
+    // 先在背景準備檔案：瀏覽器要求分享檔案必須緊接在點擊後發生
+    if(open) getFile().catch(()=>{});
+  };
+  document.addEventListener('click', e=>{ if(!panel.querySelector('.share-wrap').contains(e.target)) closeMenu(); });
+
+  $('.act-share-url').onclick = async ()=>{
+    closeMenu();
+    const url = `https://toolbox.dotwebsite.cc/#${meta.id}`;
+    if(navigator.share){
+      try{ await navigator.share({ title:`${meta.name} — TOOLBOX`, url }); return; }
+      catch(e){ if(e.name === 'AbortError') return; }
+    }
+    await TB.copy(url); say('網址已複製', 2000);
+  };
+  $('.act-share-file').onclick = async ()=>{
+    closeMenu();
+    say('準備檔案中…');
+    let file;
+    try{ file = await getFile(); }catch(e){ say('檔案產生失敗，請再試一次', 3000); return; }
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      say('');
+      try{ await navigator.share({ files:[file], title:`${meta.name} — TOOLBOX` }); }
+      catch(e){ if(e.name !== 'AbortError') say('分享失敗', 3000); }
+      return;
+    }
+    // 不支援直接分享檔案（多數電腦瀏覽器）：改為下載
+    TB.standalone.download(file);
+    say('此瀏覽器無法直接分享檔案，已改為下載', 4000);
+  };
 }
 
 function showHome(){
