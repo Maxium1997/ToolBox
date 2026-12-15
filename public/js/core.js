@@ -133,6 +133,7 @@ async function openTool(id){
   if(!meta){ showHome(); return; }
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('toolView').classList.remove('hidden');
+  document.querySelector('.wrap').classList.add('tool-mode');
   document.title = `${meta.name} — TOOLBOX`;
   window.scrollTo(0,0);
 
@@ -237,6 +238,7 @@ function bindActions(panel, meta, cat){
 }
 
 function showHome(){
+  document.querySelector('.wrap').classList.remove('tool-mode');
   document.getElementById('toolView').classList.add('hidden');
   document.getElementById('homeView').classList.remove('hidden');
   document.title = 'TOOLBOX // toolbox.dotwebsite.cc';
