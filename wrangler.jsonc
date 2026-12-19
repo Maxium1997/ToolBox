@@ -1,7 +1,11 @@
 {
   "name": "toolbox",
   "compatibility_date": "2026-12-08",
+  // 部署前先產生去掉註解的版本（dist/），原始碼留在 public/
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
-    "directory": "./public"
+    "directory": "./dist"
   }
 }

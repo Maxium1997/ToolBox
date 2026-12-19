@@ -1,0 +1,12 @@
+{
+  "name": "toolbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/strip-comments.mjs public dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "wrangler": "^4"
+  }
+}
