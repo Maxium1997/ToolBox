@@ -1,6 +1,10 @@
 {
   "name": "toolbox",
   "compatibility_date": "2026-12-08",
+  // 只走自訂網域 toolbox.dotwebsite.cc；關閉 workers.dev 與預覽網址，避免繞過網域層級的安全設定
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "toolbox.dotwebsite.cc", "custom_domain": true }],
   // 部署前先產生去掉註解的版本（dist/），原始碼留在 public/
   "build": {
     "command": "npm run build"
