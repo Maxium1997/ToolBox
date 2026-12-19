@@ -1,0 +1,4 @@
+Contact: mailto:dotwebsiteofficial@gmail.com
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: zh-TW, en
+Canonical: https://toolbox.dotwebsite.cc/.well-known/security.txt
