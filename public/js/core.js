@@ -14,6 +14,7 @@ const CATEGORIES = [
   { id:'gov',    name:'公務與台灣在地', en:'Local & Office' },
   { id:'convert',name:'時間與換算',   en:'Time & Convert' },
   { id:'image',  name:'圖片與文件',   en:'Image & Docs' },
+  { id:'secure', name:'密碼與安全',   en:'Passwords & Security' },
   { id:'gen',    name:'產生器',       en:'Generators' },
   { id:'fun',    name:'活動與展示',   en:'Events & Preview' },
 ];
@@ -36,6 +37,7 @@ const CATALOG = [
   { id:'color', en:'Color Converter', cat:'convert', name:'顏色碼轉換', desc:'HEX、RGB、HSL 互轉', kw:'顏色 色碼 hex rgb hsl color 色彩' },
   { id:'img-editable', en:'Image to Editable Slide', cat:'image', name:'圖片轉可編輯簡報', desc:'辨識圖片中的文字，變成可編輯文字框並匯出 PowerPoint', kw:'圖片 照片 截圖 ocr 文字辨識 可編輯 簡報 powerpoint pptx 投影片 轉換', noStandalone:true },
   { id:'qr', en:'QR Code Generator',         cat:'gen',  name:'QR Code 產生器', desc:'網址或文字轉 QR Code，可下載 PNG', kw:'qr qrcode 條碼 二維碼 網址' },
+  { id:'vault', en:'Offline Password Vault', cat:'secure', name:'離線密碼管理', desc:'以主密碼加密保存帳號密碼，自動下載加密備份', kw:'密碼 管理 保管 帳號 password manager vault 加密 備份 離線' },
   { id:'uuid', en:'UUID Generator', cat:'gen', name:'UUID 產生器', desc:'一次產生多筆 UUID', kw:'uuid guid 產生 隨機 識別碼' },
   { id:'password', en:'Password Generator', cat:'gen', name:'隨機密碼產生器', desc:'自訂長度與字元種類', kw:'密碼 password 產生 隨機 強度' },
   { id:'wheel', en:'Prize Wheel',      cat:'fun',  name:'抽獎轉盤', desc:'自訂獎項、抽中自動移除、保留中獎紀錄', kw:'抽獎 轉盤 輪盤 隨機 wheel 尾牙' },
