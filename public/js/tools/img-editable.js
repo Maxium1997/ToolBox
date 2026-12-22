@@ -9,7 +9,8 @@
    4. 匯出 PowerPoint：抹字後的圖當背景，文字框可在 PowerPoint 繼續編輯
    ========================================================= */
 TB.register('img-editable', {
-  MAX_DIM: 2600,
+  MAX_DIM: 2600,    // 辨識用圖片的最長邊
+  FULL_MAX: 6000,   // 背景圖的最長邊上限
   BASE: 'assets/vendor/tesseract/',
 
   /* ---------- 文字辨識 ---------- */
@@ -179,7 +180,7 @@ TB.register('img-editable', {
   /* ---------- 畫面 ---------- */
   mount(el){
     const self = this;
-    let W = 0, H = 0, original = null, erased = null, erasedUrl = '', originalUrl = '', fileName = 'image';
+    let W = 0, H = 0, original = null, erased = null, erasedUrl = '', erasedBlob = null, originalUrl = '', fileName = 'image';
     let items = [], selected = null, scale = 1;
 
     el.innerHTML = `
@@ -334,12 +335,19 @@ TB.register('img-editable', {
       fileName = file.name.replace(/\.[^.]+$/, '') || 'image';
       msg('讀取圖片中…');
       const bmp = await createImageBitmap(file);
-      const k = Math.min(1, self.MAX_DIM / Math.max(bmp.width, bmp.height));
-      W = Math.round(bmp.width * k); H = Math.round(bmp.height * k);
+      // 背景保留原圖解析度（上限 FULL_MAX 避免記憶體不足）；辨識用另一張縮小版
+      const kf = Math.min(1, self.FULL_MAX / Math.max(bmp.width, bmp.height));
+      W = Math.round(bmp.width * kf); H = Math.round(bmp.height * kf);
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0, W, H);
       original = ctx.getImageData(0, 0, W, H);
-      originalUrl = c.toDataURL('image/jpeg', 0.92);
+      if(originalUrl.startsWith('blob:')) URL.revokeObjectURL(originalUrl);
+      originalUrl = URL.createObjectURL(file);   // 對照原圖直接用原始檔，不重新壓縮
+      const k = Math.min(1, self.MAX_DIM / Math.max(W, H));
+      const OW = Math.round(W * k), OH = Math.round(H * k);
+      const oc = document.createElement('canvas'); oc.width = OW; oc.height = OH;
+      const octx = oc.getContext('2d'); octx.drawImage(bmp, 0, 0, OW, OH);
+      const ocrImg = octx.getImageData(0, 0, OW, OH);
 
       items.forEach(i=>i.node.remove()); items = []; select(null);
       $('.ie-work').classList.add('hidden');
@@ -348,13 +356,15 @@ TB.register('img-editable', {
       try{ worker = await self.worker(t=>msg(t)); }
       catch(e){ msg('辨識引擎載入失敗，請重新整理後再試。', 'err'); return; }
 
-      const g = self.gray(original);
+      const g = self.gray(ocrImg);
       msg('辨識文字中（1/2）…');
-      const r1 = await worker.recognize(self.toCanvas(self.grayImage(g, W, H)), {}, { blocks:true });
+      const r1 = await worker.recognize(self.toCanvas(self.grayImage(g, OW, OH)), {}, { blocks:true });
       const found = self.lines(r1.data);
       msg('辨識文字中（2/2）…');
-      const r2 = await worker.recognize(self.toCanvas(self.lightMask(g, W, H)), {}, { blocks:true });
+      const r2 = await worker.recognize(self.toCanvas(self.lightMask(g, OW, OH)), {}, { blocks:true });
       self.lines(r2.data).forEach(l=>{ if(!found.some(f=>self.overlap(f, l) > 0.3)) found.push(l); });
+      // 辨識座標換回原圖尺寸
+      found.forEach(l=>{ for(const key of ['x0','y0','x1','y1']) l[key] = Math.round(l[key] / k); });
 
       msg('整理版面中…');
       erased = new ImageData(new Uint8ClampedArray(original.data), W, H);
@@ -364,7 +374,11 @@ TB.register('img-editable', {
         return { l, pad, st };
       });
       boxes.forEach(b=>self.erase(erased, { x0:b.l.x0-b.pad, y0:b.l.y0-b.pad, x1:b.l.x1+b.pad, y1:b.l.y1+b.pad }));
-      erasedUrl = self.toCanvas(erased).toDataURL('image/jpeg', 0.92);
+      // 背景存成 PNG（不失真），畫面顯示用 blob 網址，匯出時再轉成 data URL
+      const ec = self.toCanvas(erased);
+      erasedBlob = await new Promise(res=>ec.toBlob(res, 'image/png'));
+      if(erasedUrl.startsWith('blob:')) URL.revokeObjectURL(erasedUrl);
+      erasedUrl = URL.createObjectURL(erasedBlob);
       bgImg.src = erasedUrl;
       await bgImg.decode().catch(()=>{});
       $('.ie-work').classList.remove('hidden');
@@ -388,7 +402,8 @@ TB.register('img-editable', {
         pptx.defineLayout({ name:'IMG', width:sw, height:sh });
         pptx.layout = 'IMG';
         const slide = pptx.addSlide();
-        slide.addImage({ data:erasedUrl, x:0, y:0, w:sw, h:sh });
+        const bgData = await new Promise(res=>{ const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.readAsDataURL(erasedBlob); });
+        slide.addImage({ data:bgData, x:0, y:0, w:sw, h:sh });
         const inch = sw / W, pt = inch * 72;
         items.forEach(it=>{
           const t = it.node.innerText.replace(/\n$/, '');
